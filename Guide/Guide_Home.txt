@@ -1,0 +1,72 @@
+Here's the full guide for running the project on your own PC at home, using the setup you already have (MySQL, Workbench and PHP in C:\php, project in C:\hms_project\hms).
+
+Before you start
+Windows is on and you're signed in.
+MySQL Server runs in the background by default. If you restarted your PC, it normally starts by itself.
+You know your MySQL root password.
+Part 1: Check the database
+Open MySQL Workbench and click your local connection (usually "Local instance MySQL80"). Enter your root password.
+Open a new query tab and run:
+sql
+USE hms_db;
+SHOW TABLES;
+
+You should see 25 tables.
+
+If the database is missing or broken, rebuild it: File → Open SQL Script… and run these four files from C:\HMS_Project_Git\database, in this order, each with the lightning bolt:
+
+schema.sql
+data.sql
+queries.sql
+programmability.sql
+Part 2: Check the password in config.php
+Open C:\hms_project\hms in File Explorer.
+Right-click config, choose Open with → Notepad.
+Check that this line has your MySQL root password between the quotes:
+php
+$DB_PASS = 'your_password_here';
+Save with Ctrl+S if you changed anything.
+Part 3: Start the website
+Press the Windows key, type cmd, press Enter.
+Type this and press Enter:
+cd /d C:\hms_project\hms
+Type this and press Enter to check the folder:
+dir
+
+You should see index.php, patients.php and config.php.
+
+Type this and press Enter:
+C:\php\php.exe -S localhost:8000
+
+You should see Development Server (http://localhost:8000) started. Leave this window open.
+
+In your browser, go to http://localhost:8000.
+
+Type each command on its own line. Putting two commands on one line caused the earlier error.
+
+Part 4: What to try on the site
+Dashboard: counts, department workload, stock alerts.
+Patients: search, add, update phone. Deleting a patient who has records shows the foreign key error.
+Appointments: book the same doctor at the same time twice. The second attempt shows the database's refusal.
+Admissions: admit a patient, and try a bed that isn't Available (the transaction rolls back). Discharge frees the bed.
+Billing: pay more than the balance (a trigger refuses it), then pay the exact balance (status becomes Paid).
+All Tables: browse any of the 25 tables.
+Run All Queries: about 38 queries with their results.
+Part 5: Practise the Workbench demo
+
+In Workbench, open C:\HMS_Project_Git\database\demo.sql and run it one statement at a time: click inside a statement, press Ctrl+Enter. Steps marked EXPECTED ERROR should fail. Any other failure is a real problem, so send me the exact error text.
+
+The demo changes data. To reset afterwards, run schema.sql, data.sql, programmability.sql and queries.sql again.
+
+Part 6: When you're done
+
+Click the Command Prompt window and press Ctrl+C to stop the server.
+
+If something goes wrong
+Problem	What to do
+"Cannot connect to MySQL" on the page	The password in config.php is wrong, or MySQL isn't running. Check that Workbench still connects
+A table or view error on the dashboard	hms_db isn't loaded, or you skipped queries.sql. Repeat Part 1
+"The system cannot find the path specified"	Run dir C:\hms_project and cd into the folder that contains index.php
+"Address already in use"	Use another port: C:\php\php.exe -S localhost:8080 and open http://localhost:8080
+The page won't load	The Command Prompt window from Part 3 must still be open
+A Class "mysqli" not found error	In C:\php\php.exe -m the list must include mysqli. Fix php.ini as before

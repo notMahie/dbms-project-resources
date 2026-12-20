@@ -1,0 +1,89 @@
+Part A: Prepare at home
+1. Pack a USB drive
+
+Copy these onto it:
+
+The whole C:\hms_project\hms folder. It's your working copy, with your password in config.php, so you'll change that password on the lab PC.
+The C:\php folder. It's already configured with mysqli, so PHP runs from the USB with no installation.
+The whole C:\HMS_Project_Git folder, which holds the .sql files in database and the ER diagram in docs.
+
+Also save your GitHub repo link (email it to yourself) as a backup in case the USB fails.
+
+2. Check that your own PC still works
+
+Run the project once at home the same way you'll run it there, from the USB copy. If it works from the USB, it'll work at the university.
+
+Part B: At the university PC
+Step 1: Check what's installed
+
+Press the Windows key and search MySQL Workbench.
+
+If it's installed, open it and check whether a local connection exists. You'll need the MySQL root password for that PC. Ask the lab staff or your teacher if you don't know it.
+If it's not installed, you can't run the database there. Ask the lab to install it, or demo on your own laptop.
+Step 2: Copy the project onto the PC
+
+Copy the folders from your USB to a place you can write to, such as the Desktop or Documents (for example D:\demo or C:\Users\YourUser\Desktop\demo). Keep PHP in a folder too, for example Desktop\demo\php. If you have no USB, open your GitHub repo, click Code → Download ZIP, and right-click the zip, Extract All…
+
+Step 3: Load the database
+In Workbench, open the local connection and enter the password.
+File → Open SQL Script… and run these files from the database folder in this order, each with the lightning bolt:
+schema.sql
+data.sql
+queries.sql
+programmability.sql
+Check with:
+sql
+USE hms_db;
+SHOW TABLES;
+
+You should see 25 tables. If any file fails, stop and note the exact error text.
+
+Running schema.sql replaces any existing hms_db on that PC, so it won't clash with older data. Don't run data.sql twice without running schema.sql first.
+
+Step 4: Set the password for the PHP app
+Open the hms folder (the working copy), find config.php, and open it in Notepad.
+Change the $DB_PASS line to the lab PC's MySQL password between the quotes:
+php
+$DB_PASS = 'lab_pc_password';
+Save with Ctrl+S.
+
+(If you're using the GitHub copy instead, copy config.sample.php to config.php first, then edit it.)
+
+Step 5: Start the server
+Open Command Prompt (Windows key, type cmd, Enter).
+Go into the hms folder. Use the real path, in quotes if it has spaces:
+cd /d "D:\demo\hms"
+Check that you're in the right folder:
+dir
+
+You should see index.php, patients.php and config.php.
+
+Start PHP using the path where you copied it. For example, if PHP is in D:\demo\php:
+D:\demo\php\php.exe -S localhost:8000
+
+You should see Development Server (http://localhost:8000) started. Leave this window open.
+
+Open http://localhost:8000 in the browser.
+Step 6: The demo order
+Show the ER diagram (docs\ER_Diagram.pdf).
+In Workbench, run SHOW TABLES; (25 tables). You can also use Database → Reverse Engineer to show the diagram generated from the real database.
+Run a few queries from queries.sql: a join, GROUP BY with HAVING, a subquery, a view.
+Run demo.sql one step at a time (click inside a statement, press Ctrl+Enter). Show a trigger firing and the transaction rollback. Steps marked EXPECTED ERROR are meant to fail.
+Show the website: Dashboard, Appointments (book the same doctor and time twice to show the error), Run All Queries.
+
+Practise demo.sql at home first, because it changes data. If you need to reset after practising, run schema.sql, data.sql, programmability.sql and queries.sql again.
+
+Part C: If something goes wrong
+Problem	What to do
+Windows asks about the firewall when PHP starts	Click Allow (or Cancel; localhost still works)
+A missing .dll error when starting PHP (for example VCRUNTIME or MSVCP)	PHP needs the Microsoft Visual C++ runtime. If you can't install it, demo from Workbench only, or use your laptop
+"Address already in use"	Use another port: php.exe -S localhost:8080 and open http://localhost:8080
+"Cannot connect to MySQL"	Wrong password in config.php, or MySQL isn't running
+A table or view error on the dashboard	hms_db isn't loaded, or you skipped queries.sql. Repeat Step 3
+"The system cannot find the path specified"	The path is wrong. Type dir and look at the actual folder names
+The page won't load	Check that the Command Prompt window is still open
+Part D: When you're done
+
+Press Ctrl+C in the Command Prompt window to stop the server. If it's a shared PC, remove your files from it, and don't leave your GitHub account signed in on the browser.
+
+If the lab PC causes a problem I haven't listed, send me the exact error text.
